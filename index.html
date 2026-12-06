@@ -7,106 +7,196 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f8fafc; color: #0f172a; padding: 24px 16px; }
-    .box { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; }
+    .box { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
     h1 { margin: 0 0 6px; font-size: 22px; }
-    p { margin: 0 0 18px; color: #475569; font-size: 14px; }
+    p.sub { margin: 0 0 18px; color: #475569; font-size: 14px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
     input { flex: 1; min-width: 240px; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
-    button { padding: 11px 18px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    input:focus { outline: none; border-color: #0f172a; }
+    button { padding: 11px 16px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; transition: opacity 0.15s; }
+    button:hover { opacity: 0.92; }
     .btn-go { background: #0f172a; color: #fff; }
+    .btn-clear { background: #e2e8f0; color: #0f172a; }
+    .btn-all { background: #1d4ed8; color: #fff; padding: 8px 14px; font-size: 12px; }
     .btn-copy { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 6px 12px; font-size: 12px; }
-    .results { margin-top: 22px; display: grid; gap: 12px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .detected { font-size: 12px; color: #475569; background: #f1f5f9; padding: 6px 10px; border-radius: 8px; }
+    .results { margin-top: 12px; display: grid; gap: 12px; }
     .cat-card { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .cat-label { font-size: 12px; font-weight: 700; color: #1d4ed8; margin-bottom: 4px; }
     .cat-path { font-size: 14px; font-weight: 700; color: #0f172a; }
     .cat-why { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .note { margin-top: 16px; font-size: 12px; color: #64748b; background: #fffbeb; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 10px; }
   </style>
 </head>
 <body>
   <div class="box">
     <h1>KDP Title → 3 Categories Suggester</h1>
-    <p>Enter your book title and get 3 suggested KDP category paths based on its type, topic, and audience.</p>
+    <p class="sub">Enter your book title to get 3 suggested KDP category paths tailored to book format, niche, and audience.</p>
 
     <div class="row">
-      <input id="bookTitle" type="text" placeholder="e.g., Cute Dinosaurs Coloring Book for Kids Ages 4-8" />
+      <input id="bookTitle" type="text" placeholder="e.g., Cute Dinosaurs Coloring Book for Kids Ages 4-8" onkeydown="if(event.key==='Enter') suggestCategories()" />
       <button class="btn-go" onclick="suggestCategories()">Suggest 3 Categories</button>
+      <button class="btn-clear" onclick="clearTool()">Clear</button>
     </div>
 
+    <div id="toolbarArea"></div>
     <div class="results" id="results"></div>
+    <div id="noteArea"></div>
   </div>
 
   <script>
+    let currentPaths = [];
+
     function suggestCategories() {
       const title = document.getElementById("bookTitle").value.trim();
       const t = title.toLowerCase();
       const resultsEl = document.getElementById("results");
+      const toolbarEl = document.getElementById("toolbarArea");
+      const noteEl = document.getElementById("noteArea");
 
       if (!t) {
-        resultsEl.innerHTML = `<p style="color:#b91c1c;">Please enter a book title first.</p>`;
+        toolbarEl.innerHTML = "";
+        noteEl.innerHTML = "";
+        resultsEl.innerHTML = `<p style="color:#b91c1c; font-size:14px;">Please enter a book title first.</p>`;
         return;
       }
 
-      const isKids = /(kid|kids|child|children|toddler|preschool|boy|girl|ages?\s*\d|junior)/.test(t);
-      const isColoring = /(color|colour|coloring|colouring|mandala|doodle)/.test(t);
-      const isPuzzle = /(puzzle|maze|word search|sudoku|crossword|logic|riddle|activity|brain)/.test(t);
-      const isJournal = /(journal|diary|log|tracker|planner|notebook|gratitude|affirmation)/.test(t);
-      const isAnimal = /(dog|cat|dino|dinosaur|animal|bird|ocean|horse|unicorn|pet|wildlife)/.test(t);
-      const isTravel = /(travel|trip|vacation|city|country|map|guide|explore)/.test(t);
-      const isMindful = /(mindful|calm|relax|stress|anxiety|meditation|self care|wellness|healing)/.test(t);
+      const isKids = /\b(kid|kids|child|children|toddler|preschool|kindergarten|boy|girl|junior)\b|ages?\s*\d/.test(t);
+      const isColoring = /\b(color|colour|coloring|colouring|mandala|doodle)\b/.test(t);
+      const isHandwriting = /\b(handwriting|trace|tracing|letter|letters|alphabet|abc|write|writing|penmanship)\b/.test(t);
+      const isDotCut = /\b(dot to dot|connect the dots|scissor|cut and paste|paste)\b/.test(t);
+      const isPuzzle = /\b(puzzle|maze|word search|sudoku|crossword|logic|riddle|activity|brain|spot the difference)\b/.test(t);
+      const isTracker = /\b(tracker|log|logbook|habit|symptom|mood|sleep|workout|fitness|budget|expense)\b/.test(t);
+      const isJournal = /\b(journal|diary|planner|notebook|gratitude|affirmation|manifestation|prayer)\b/.test(t);
 
+      const isAnimal = /\b(dog|cat|dino|dinosaur|animal|animals|bird|birds|ocean|sea|horse|unicorn|pet|wildlife|farm|jungle)\b/.test(t);
+      const isSpace = /\b(space|planet|planets|astronaut|rocket|galaxy|moon|stars|solar)\b/.test(t);
+      const isVehicles = /\b(car|cars|truck|trucks|train|trains|vehicle|vehicles|monster truck|airplane|plane)\b/.test(t);
+      const isTravel = /\b(travel|trip|vacation|city|country|map|guide|explore|europe)\b/.test(t);
+      const isMindful = /\b(mindful|mindfulness|calm|relax|stress|anxiety|meditation|self care|wellness|healing|peace)\b/.test(t);
+
+      let tagsDetected = [isKids ? "Kids/Family" : "General/Adult"];
       let c1 = {
         label: "Category 1 (Primary)",
-        path: isKids ? "Books > Children's Books > Activities, Crafts & Games" : "Books > Crafts, Hobbies & Home > Crafts & Hobbies",
-        why: "Matches the core book format and general audience."
+        path: isKids
+          ? "Books > Children's Books > Activities, Crafts & Games"
+          : "Books > Crafts, Hobbies & Home > Crafts & Hobbies",
+        why: "Matches the overall book format and intended reader."
       };
-
       let c2 = {
         label: "Category 2 (Secondary)",
-        path: isKids ? "Books > Children's Books > Arts, Music & Photography > Drawing" : "Books > Self-Help > Stress Management",
-        why: "Narrows down by creative/activity angle and reader intent."
+        path: isKids
+          ? "Books > Children's Books > Arts, Music & Photography > Drawing"
+          : "Books > Self-Help > Stress Management",
+        why: "Fits how readers use this style of book."
       };
-
       let c3 = {
         label: "Category 3 (Secondary)",
-        path: isKids ? "Books > Children's Books > Animals" : "Books > Humor & Entertainment > Puzzles & Games",
-        why: "Adds a topical or niche angle detected from your title."
+        path: isKids
+          ? "Books > Children's Books > Animals"
+          : "Books > Humor & Entertainment > Puzzles & Games",
+        why: "Adds a topical angle to help discovery."
       };
 
       if (isColoring && isKids) {
+        tagsDetected.push("Coloring");
         c1.path = "Books > Children's Books > Arts, Music & Photography > Drawing > Coloring";
+        c1.why = "Direct match for kids coloring books.";
         c2.path = "Books > Children's Books > Activities, Crafts & Games > Activity Books";
-        c3.path = isAnimal
-          ? "Books > Children's Books > Animals"
-          : "Books > Children's Books > Early Childhood Education";
+        c2.why = "Captures kids browsing activity and creative books.";
       } else if (isColoring && !isKids) {
+        tagsDetected.push("Adult Coloring");
         c1.path = "Books > Crafts, Hobbies & Home > Crafts & Hobbies > Adult Coloring Books";
+        c1.why = "Direct match for adult coloring titles.";
         c2.path = isMindful
           ? "Books > Health, Fitness & Dieting > Mental Health > Stress Management"
           : "Books > Arts & Photography > Individual Artists";
-        c3.path = isAnimal
-          ? "Books > Crafts, Hobbies & Home > Animal Crafts"
-          : "Books > Humor & Entertainment > Puzzles & Games";
+        c2.why = isMindful ? "Matches stress-relief and relaxation intent." : "Connects with art and illustration readers.";
+      } else if (isHandwriting) {
+        tagsDetected.push("Handwriting / Tracing");
+        c1.path = isKids
+          ? "Books > Children's Books > Education & Reference > Reading & Writing"
+          : "Books > Self-Help > Writing Skills";
+        c1.why = "Fits handwriting, tracing, and early writing practice.";
+        c2.path = isKids
+          ? "Books > Children's Books > Early Childhood Education"
+          : "Books > Education & Reference > Words, Language & Grammar";
+        c2.why = "Targets early learning or skill-building searches.";
+      } else if (isDotCut) {
+        tagsDetected.push("Activity / Motor Skills");
+        c1.path = "Books > Children's Books > Activities, Crafts & Games > Activity Books";
+        c1.why = "Best fit for dot-to-dot, scissor skills, and cut-and-paste books.";
+        c2.path = "Books > Children's Books > Early Childhood Education";
+        c2.why = "Supports fine-motor skill development for young learners.";
       } else if (isPuzzle) {
+        tagsDetected.push("Puzzles & Activities");
         c1.path = isKids
           ? "Books > Children's Books > Activities, Crafts & Games > Games & Activities"
           : "Books > Humor & Entertainment > Puzzles & Games";
+        c1.why = "Matches puzzle, maze, word search, or activity intent.";
         c2.path = isKids
           ? "Books > Children's Books > Education & Reference > Math"
           : "Books > Self-Help > Memory Improvement";
-        c3.path = "Books > Children's Books > Logic & Brain Teasers";
+        c2.why = "Strong secondary angle for logic and mental engagement.";
+      } else if (isTracker) {
+        tagsDetected.push("Tracker / Logbook");
+        c1.path = isMindful
+          ? "Books > Health, Fitness & Dieting > Personal Health > Journal & Diary"
+          : "Books > Self-Help > Personal Transformation";
+        c1.why = "Fits daily tracking, logs, and personal routines.";
+        c2.path = "Books > Business & Money > Time Management";
+        c2.why = "Useful for buyers looking for structured tracking.";
       } else if (isJournal) {
+        tagsDetected.push("Journal / Planner");
         c1.path = isKids
           ? "Books > Children's Books > Literature & Fiction > Diaries & Journals"
           : "Books > Self-Help > Personal Transformation";
+        c1.why = "Matches journals, diaries, and guided reflection books.";
         c2.path = isMindful
           ? "Books > Health, Fitness & Dieting > Mental Health > Happiness"
           : "Books > Business & Money > Time Management";
-        c3.path = isTravel
-          ? "Books > Travel > Specialty Travel > Adventure"
-          : "Books > Health, Fitness & Dieting > Personal Health > Journal & Diary";
+        c2.why = "Aligns with mindfulness, gratitude, or planning goals.";
+      }
+
+      if (isAnimal) {
+        tagsDetected.push("Animals");
+        c3.path = isKids
+          ? "Books > Children's Books > Animals"
+          : "Books > Crafts, Hobbies & Home > Animal Crafts";
+        c3.why = "Reflects the animal theme in the title.";
+      } else if (isSpace) {
+        tagsDetected.push("Space");
+        c3.path = isKids
+          ? "Books > Children's Books > Science & Nature > Astronomy & Space"
+          : "Books > Science & Math > Astronomy & Space Science";
+        c3.why = "Matches space, planets, or astronomy themes.";
+      } else if (isVehicles) {
+        tagsDetected.push("Vehicles");
+        c3.path = isKids
+          ? "Books > Children's Books > Transportation"
+          : "Books > Engineering & Transportation > Transportation";
+        c3.why = "Matches cars, trucks, or transportation themes.";
+      } else if (isTravel) {
+        tagsDetected.push("Travel");
+        c3.path = "Books > Travel > Specialty Travel > Adventure";
+        c3.why = "Matches travel or destination themes.";
+      } else if (isMindful && !isColoring) {
+        tagsDetected.push("Mindfulness");
+        c3.path = "Books > Health, Fitness & Dieting > Mental Health > Stress Management";
+        c3.why = "Matches calm, wellness, and stress-relief themes.";
       }
 
       const list = [c1, c2, c3];
+      currentPaths = list.map(item => item.path);
+
+      toolbarEl.innerHTML = `
+        <div class="toolbar">
+          <div class="detected">Detected: <strong>${escapeHtml(tagsDetected.join(" • "))}</strong></div>
+          <button class="btn-all" onclick="copyAll(this)">Copy All 3</button>
+        </div>
+      `;
+
       resultsEl.innerHTML = list.map((item, i) => `
         <div class="cat-card">
           <div>
@@ -117,6 +207,10 @@
           <button class="btn-copy" onclick="copyCat('cat-${i}', this)">Copy</button>
         </div>
       `).join("");
+
+      noteEl.innerHTML = `
+        <div class="note">Tip: Amazon KDP category paths can vary slightly by book format and marketplace. Always verify the closest matching path inside your KDP setup.</div>
+      `;
     }
 
     function copyCat(id, btn) {
@@ -125,6 +219,23 @@
       const old = btn.textContent;
       btn.textContent = "Copied";
       setTimeout(() => (btn.textContent = old), 1000);
+    }
+
+    function copyAll(btn) {
+      if (!currentPaths.length) return;
+      const joined = currentPaths.map((p, idx) => `${idx + 1}. ${p}`).join("\n");
+      navigator.clipboard.writeText(joined);
+      const old = btn.textContent;
+      btn.textContent = "Copied All!";
+      setTimeout(() => (btn.textContent = old), 1200);
+    }
+
+    function clearTool() {
+      currentPaths = [];
+      document.getElementById("bookTitle").value = "";
+      document.getElementById("toolbarArea").innerHTML = "";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("noteArea").innerHTML = "";
     }
 
     function escapeHtml(str) {
