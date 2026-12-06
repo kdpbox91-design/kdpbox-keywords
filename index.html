@@ -3,99 +3,367 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KDPBox — 7 Backend Keywords Organizer</title>
+  <title>KDPBox — Smart 7 Backend Keywords & Tag Studio</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f4f6f9; color: #1e293b; padding: 24px; }
-    .container { max-width: 780px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
-    h1 { margin: 0 0 8px; font-size: 24px; color: #0f172a; }
-    p.sub { margin: 0 0 22px; color: #475569; font-size: 14px; }
-    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
-    textarea { width: 100%; min-height: 120px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; resize: vertical; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    button { background: #0f172a; color: #fff; border: none; padding: 11px 18px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 14px; }
-    button.secondary { background: #e2e8f0; color: #0f172a; }
-    button:hover { opacity: 0.92; }
-    .boxes { margin-top: 24px; display: grid; gap: 12px; }
-    .box-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #f8fafc; }
-    .box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
-    .bytes { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; }
-    .bytes.over { background: #fee2e2; color: #991b1b; }
-    .box-text { width: 100%; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
-    .copy-btn { background: #2563eb; padding: 6px 12px; font-size: 12px; border-radius: 7px; margin-top: 8px; color: #fff; border: none; cursor: pointer; }
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --soft: #f8fafc;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-ink: #991b1b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 24px 16px; line-height: 1.5; }
+    .app { max-width: 920px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 28px; border-radius: 18px; margin-bottom: 20px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); }
+    .badge { display: inline-block; background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.35); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 14px; max-width: 720px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
+    .panel h2 { margin: 0 0 6px; font-size: 18px; }
+    .panel .desc { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+    input[type="text"], select, textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px;
+      font-size: 14px; color: var(--ink); background: #fff; transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    textarea { min-height: 115px; resize: vertical; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      border: 1px solid #cbd5e1; background: var(--soft); color: var(--ink);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .chip:hover { background: #eff6ff; border-color: #93c5fd; color: var(--primary); }
+
+    .options-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
+    .options-row label { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-weight: 600; cursor: pointer; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button {
+      border: none; border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: transform 0.08s, background 0.15s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover { opacity: 0.92; }
+    .btn-light { background: #e2e8f0; color: var(--ink); }
+    .btn-light:hover { background: #cbd5e1; }
+
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--soft); border: 1px solid var(--line); padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .stat strong { color: var(--ink); }
+
+    .boxes { display: grid; gap: 12px; }
+    .box-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--soft); }
+    .box-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .box-title { font-weight: 800; font-size: 14px; }
+    .pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad-ink); }
+
+    .box-input { width: 100%; border: 1px solid #cbd5e1; background: #fff; border-radius: 9px; padding: 9px 11px; font-size: 14px; color: var(--ink); }
+    .box-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+    .hint { font-size: 12px; color: var(--muted); }
+    .btn-copy { background: var(--ink); color: #fff; padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-copy.copied { background: #15803d; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>KDP 7 Backend Keywords Organizer</h1>
-    <p class="sub">Paste your keyword ideas, remove duplicates automatically, and organize them into 7 clean KDP backend slots.</p>
-
-    <label for="rawKeywords">Keyword ideas (separated by commas or new lines)</label>
-    <textarea id="rawKeywords" placeholder="coloring book for kids, toddler animal coloring, cute unicorn pages, preschool activity book..."></textarea>
-
-    <div class="actions">
-      <button onclick="organizeKeywords()">Organize into 7 Boxes</button>
-      <button class="secondary" onclick="clearAll()">Clear</button>
+  <div class="app">
+    <div class="hero">
+      <div class="badge">KDPBOX • BACKEND KEYWORD STUDIO</div>
+      <h1>KDP 7 Backend Keywords & Tag Studio</h1>
+      <p>Generate smart KDP keyword ideas & tags, clean duplicates automatically, trim filler words if needed, and pack everything cleanly into 7 backend boxes under the 250-byte limit.</p>
     </div>
 
-    <div class="boxes" id="boxesContainer"></div>
+    <div class="panel">
+      <h2>1. Smart Tag & Keyword Generator</h2>
+      <p class="desc">Enter your main book topic or niche, pick an audience/style, and generate ready-to-use keyword & tag suggestions.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="seedTopic">Main Topic / Book Niche</label>
+          <input id="seedTopic" type="text" placeholder="e.g., cute dinosaurs, logic puzzles, gratitude journal, travel planner" />
+        </div>
+        <div>
+          <label for="audienceSelect">Target Audience / Angle</label>
+          <select id="audienceSelect">
+            <option value="kids">Kids & Toddlers (Ages 3-8)</option>
+            <option value="tweens">Tweens & Teens</option>
+            <option value="adults">Adults & Mindfulness</option>
+            <option value="gifts">Gift & Holiday Angle</option>
+            <option value="beginners">Beginners & Stress Relief</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="generateSuggestions()">Generate Smart Keywords & Tags</button>
+        <button class="btn-light" onclick="appendGeneratedToBox()">+ Add Generated to Input</button>
+      </div>
+
+      <div class="chips" id="suggestedChips"></div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Keywords & Tags Input</h2>
+      <p class="desc">Paste or edit your keywords and tags separated by commas or new lines. Click any suggestion chip above to add it quickly.</p>
+
+      <label for="rawKeywords">Keywords & Tags List</label>
+      <textarea id="rawKeywords" placeholder="coloring book for kids, cute dinosaur coloring pages, toddler activity book, preschool learning workbook..."></textarea>
+
+      <div class="options-row">
+        <label><input type="checkbox" id="removeStopwords" /> Remove common filler words (for, and, the, a, an, to, of, in, on, with)</label>
+        <label><input type="checkbox" id="lowercaseOnly" checked /> Normalize lowercase & clean extra spaces</label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-dark" onclick="packKeywords()">Organize into 7 KDP Boxes</button>
+        <button class="btn-light" onclick="copyAllBoxes(this)">Copy All 7 Boxes</button>
+        <button class="btn-light" onclick="clearWorkspace()">Clear All</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Ready-to-Paste 7 Backend Boxes</h2>
+      <p class="desc">Each KDP backend field has a strict 250-byte limit. Green means safe, amber means near limit, red means over 250 bytes.</p>
+
+      <div class="stats" id="summaryStats">
+        <div class="stat">Unique Phrases: <strong id="statUnique">0</strong></div>
+        <div class="stat">Duplicates Removed: <strong id="statDupes">0</strong></div>
+        <div class="stat">Packed Phrases: <strong id="statPacked">0</strong></div>
+      </div>
+
+      <div class="boxes" id="boxesContainer"></div>
+    </div>
   </div>
 
   <script>
-    function organizeKeywords() {
-      const raw = document.getElementById("rawKeywords").value;
-      const parts = raw
-        .split(/[\n,]+/)
-        .map(w => w.trim().toLowerCase().replace(/\s+/g, " "))
-        .filter(Boolean);
+    const STOPWORDS = new Set(["for", "and", "the", "a", "an", "to", "of", "in", "on", "with", "from", "by"]);
+    let lastGenerated = [];
 
-      const unique = [...new Set(parts)];
-      const slots = [[], [], [], [], [], [], []];
+    function generateSuggestions() {
+      const rawSeed = document.getElementById("seedTopic").value.trim().toLowerCase().replace(/\s+/g, " ") || "activity book";
+      const audience = document.getElementById("audienceSelect").value;
 
-      unique.forEach((phrase, idx) => {
-        const slotIndex = idx % 7;
-        const current = slots[slotIndex].join(" ");
-        const candidate = current ? current + " " + phrase : phrase;
-        if (new Blob([candidate]).size <= 250) {
-          slots[slotIndex].push(phrase);
+      const angleMap = {
+        kids: ["for kids", "for toddlers", "ages 4-8", "ages 3-5", "preschool", "kindergarten", "fun learning", "big bold", "easy"],
+        tweens: ["for tweens", "for teens", "ages 8-12", "ages 9-12", "cool", "creative", "trendy", "activity"],
+        adults: ["for adults", "mindfulness", "relaxation", "stress relief", "daily routine", "self care", "aesthetic", "guided"],
+        gifts: ["gift idea", "birthday gift", "holiday gift", "stocking stuffer", "present", "party favor", "special occasion"],
+        beginners: ["for beginners", "easy level", "step by step", "simple", "calm", "no stress", "starter"]
+      };
+
+      const formats = ["book", "pages", "workbook", "guide", "journal", "collection", "pack", "edition"];
+      const tags = new Set();
+
+      tags.add(rawSeed);
+      angleMap[audience].forEach(mod => {
+        tags.add(`${rawSeed} ${mod}`);
+        tags.add(`${mod} ${rawSeed}`);
+      });
+      formats.slice(0, 4).forEach(fmt => {
+        if (!rawSeed.includes(fmt)) {
+          tags.add(`${rawSeed} ${fmt}`);
         }
       });
 
+      lastGenerated = Array.from(tags).slice(0, 18);
+      renderChips(lastGenerated);
+    }
+
+    function renderChips(items) {
+      const container = document.getElementById("suggestedChips");
+      container.innerHTML = "";
+      items.forEach(phrase => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = `+ ${phrase}`;
+        btn.title = "Click to add to your keywords list";
+        btn.onclick = () => addPhraseToTextarea(phrase);
+        container.appendChild(btn);
+      });
+    }
+
+    function addPhraseToTextarea(phrase) {
+      const ta = document.getElementById("rawKeywords");
+      const current = ta.value.trim();
+      ta.value = current ? `${current}, ${phrase}` : phrase;
+      packKeywords();
+    }
+
+    function appendGeneratedToBox() {
+      if (!lastGenerated.length) generateSuggestions();
+      const ta = document.getElementById("rawKeywords");
+      const current = ta.value.trim();
+      const joined = lastGenerated.join(", ");
+      ta.value = current ? `${current}, ${joined}` : joined;
+      packKeywords();
+    }
+
+    function cleanPhrase(phrase) {
+      let text = phrase.trim().replace(/\s+/g, " ");
+      if (document.getElementById("lowercaseOnly").checked) {
+        text = text.toLowerCase();
+      }
+      if (document.getElementById("removeStopwords").checked) {
+        text = text
+          .split(" ")
+          .filter(word => !STOPWORDS.has(word.toLowerCase()))
+          .join(" ")
+          .trim();
+      }
+      return text;
+    }
+
+    function packKeywords() {
+      const raw = document.getElementById("rawKeywords").value;
+      const splitItems = raw.split(/[\n,]+/).map(cleanPhrase).filter(Boolean);
+
+      const seen = new Set();
+      const unique = [];
+      let dupes = 0;
+
+      for (const item of splitItems) {
+        const key = item.toLowerCase();
+        if (seen.has(key)) {
+          dupes++;
+        } else {
+          seen.add(key);
+          unique.push(item);
+        }
+      }
+
+      const slots = [[], [], [], [], [], [], []];
+      let packedCount = 0;
+
+      for (const phrase of unique) {
+        let placed = false;
+        for (let i = 0; i < 7; i++) {
+          const candidate = slots[i].length ? `${slots[i].join(" ")} ${phrase}` : phrase;
+          if (new Blob([candidate]).size <= 250) {
+            slots[i].push(phrase);
+            packedCount++;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          // If all 7 slots are full for this phrase, put it in the shortest slot so user sees it
+          let minIdx = 0;
+          for (let i = 1; i < 7; i++) {
+            if (new Blob([slots[i].join(" ")]).size < new Blob([slots[minIdx].join(" ")]).size) {
+              minIdx = i;
+            }
+          }
+          slots[minIdx].push(phrase);
+          packedCount++;
+        }
+      }
+
+      document.getElementById("statUnique").textContent = unique.length;
+      document.getElementById("statDupes").textContent = dupes;
+      document.getElementById("statPacked").textContent = packedCount;
+
+      renderBoxes(slots);
+    }
+
+    function renderBoxes(slots) {
       const container = document.getElementById("boxesContainer");
       container.innerHTML = "";
 
-      slots.forEach((items, i) => {
+      slots.forEach((items, idx) => {
         const text = items.join(" ");
         const bytes = new Blob([text]).size;
-        const isOver = bytes > 250;
+
+        let pillClass = "ok";
+        let statusNote = "Safe for KDP";
+        if (bytes > 250) {
+          pillClass = "bad";
+          statusNote = "Over 250 bytes — trim words";
+        } else if (bytes >= 220) {
+          pillClass = "warn";
+          statusNote = "Near 250-byte limit";
+        }
 
         const card = document.createElement("div");
         card.className = "box-card";
         card.innerHTML = `
-          <div class="box-header">
-            <span>Backend Box #${i + 1}</span>
-            <span class="bytes ${isOver ? "over" : ""}">${bytes} / 250 bytes</span>
+          <div class="box-top">
+            <span class="box-title">Backend Keyword Box #${idx + 1}</span>
+            <span class="pill ${pillClass}">${bytes} / 250 bytes</span>
           </div>
-          <input class="box-text" type="text" value="${text.replace(/"/g, "&quot;")}" readonly />
-          <button class="copy-btn" onclick="copyText(this)">Copy Box #${i + 1}</button>
+          <input class="box-input" type="text" value="${escapeHtml(text)}" readonly />
+          <div class="box-actions">
+            <span class="hint">${statusNote} • ${items.length} phrase(s)</span>
+            <button type="button" class="btn-copy" onclick="copySingle(this)">Copy Box #${idx + 1}</button>
+          </div>
         `;
         container.appendChild(card);
       });
     }
 
-    function copyText(btn) {
-      const input = btn.previousElementSibling;
-      input.select();
+    function copySingle(btn) {
+      const input = btn.closest(".box-card").querySelector(".box-input");
       navigator.clipboard.writeText(input.value);
-      const oldLabel = btn.textContent;
+      const prev = btn.textContent;
       btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = oldLabel), 1200);
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = prev;
+        btn.classList.remove("copied");
+      }, 1200);
     }
 
-    function clearAll() {
-      document.getElementById("rawKeywords").value = "";
-      document.getElementById("boxesContainer").innerHTML = "";
+    function copyAllBoxes(btn) {
+      const inputs = Array.from(document.querySelectorAll(".box-input"));
+      const combined = inputs
+        .map((inp, idx) => `Box #${idx + 1}: ${inp.value}`)
+        .join("\n");
+      navigator.clipboard.writeText(combined);
+      const prev = btn.textContent;
+      btn.textContent = "Copied All 7!";
+      setTimeout(() => (btn.textContent = prev), 1400);
     }
+
+    function clearWorkspace() {
+      document.getElementById("rawKeywords").value = "";
+      document.getElementById("suggestedChips").innerHTML = "";
+      document.getElementById("statUnique").textContent = "0";
+      document.getElementById("statDupes").textContent = "0";
+      document.getElementById("statPacked").textContent = "0";
+      renderBoxes([[], [], [], [], [], [], []]);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // Initialize empty 7 boxes on load
+    renderBoxes([[], [], [], [], [], [], []]);
   </script>
 </body>
 </html>
