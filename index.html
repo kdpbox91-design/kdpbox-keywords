@@ -35,7 +35,7 @@
     <p class="sub">Enter your book title to get 3 suggested KDP category paths tailored to book format, niche, and audience.</p>
 
     <div class="row">
-      <input id="bookTitle" type="text" placeholder="e.g., Cute Dinosaurs Coloring Book for Kids Ages 4-8" onkeydown="if(event.key==='Enter') suggestCategories()" />
+      <input id="bookTitle" type="text" placeholder="e.g., Handwriting and Tracing Practice Book for Kids Ages 4-8" onkeydown="if(event.key==='Enter') suggestCategories()" />
       <button class="btn-go" onclick="suggestCategories()">Suggest 3 Categories</button>
       <button class="btn-clear" onclick="clearTool()">Clear</button>
     </div>
@@ -94,9 +94,9 @@
       let c3 = {
         label: "Category 3 (Secondary)",
         path: isKids
-          ? "Books > Children's Books > Animals"
+          ? "Books > Children's Books > Early Childhood Education"
           : "Books > Humor & Entertainment > Puzzles & Games",
-        why: "Adds a topical angle to help discovery."
+        why: "Provides a relevant supporting angle for discovery."
       };
 
       if (isColoring && isKids) {
@@ -105,6 +105,8 @@
         c1.why = "Direct match for kids coloring books.";
         c2.path = "Books > Children's Books > Activities, Crafts & Games > Activity Books";
         c2.why = "Captures kids browsing activity and creative books.";
+        c3.path = "Books > Children's Books > Early Childhood Education";
+        c3.why = "Supports early creative and motor development.";
       } else if (isColoring && !isKids) {
         tagsDetected.push("Adult Coloring");
         c1.path = "Books > Crafts, Hobbies & Home > Crafts & Hobbies > Adult Coloring Books";
@@ -113,6 +115,8 @@
           ? "Books > Health, Fitness & Dieting > Mental Health > Stress Management"
           : "Books > Arts & Photography > Individual Artists";
         c2.why = isMindful ? "Matches stress-relief and relaxation intent." : "Connects with art and illustration readers.";
+        c3.path = "Books > Crafts, Hobbies & Home > Crafts & Hobbies";
+        c3.why = "Broadens visibility across craft and hobby buyers.";
       } else if (isHandwriting) {
         tagsDetected.push("Handwriting / Tracing");
         c1.path = isKids
@@ -123,12 +127,18 @@
           ? "Books > Children's Books > Early Childhood Education"
           : "Books > Education & Reference > Words, Language & Grammar";
         c2.why = "Targets early learning or skill-building searches.";
+        c3.path = isKids
+          ? "Books > Children's Books > Education & Reference > Words, Language & Grammar"
+          : "Books > Self-Help > Personal Transformation";
+        c3.why = "Adds language and letter-recognition relevance.";
       } else if (isDotCut) {
         tagsDetected.push("Activity / Motor Skills");
         c1.path = "Books > Children's Books > Activities, Crafts & Games > Activity Books";
         c1.why = "Best fit for dot-to-dot, scissor skills, and cut-and-paste books.";
         c2.path = "Books > Children's Books > Early Childhood Education";
         c2.why = "Supports fine-motor skill development for young learners.";
+        c3.path = "Books > Children's Books > Arts, Music & Photography > Drawing";
+        c3.why = "Connects with hands-on visual and creative activities.";
       } else if (isPuzzle) {
         tagsDetected.push("Puzzles & Activities");
         c1.path = isKids
@@ -139,6 +149,10 @@
           ? "Books > Children's Books > Education & Reference > Math"
           : "Books > Self-Help > Memory Improvement";
         c2.why = "Strong secondary angle for logic and mental engagement.";
+        c3.path = isKids
+          ? "Books > Children's Books > Early Childhood Education"
+          : "Books > Humor & Entertainment > Games";
+        c3.why = "Adds a practical secondary activity category.";
       } else if (isTracker) {
         tagsDetected.push("Tracker / Logbook");
         c1.path = isMindful
@@ -147,6 +161,10 @@
         c1.why = "Fits daily tracking, logs, and personal routines.";
         c2.path = "Books > Business & Money > Time Management";
         c2.why = "Useful for buyers looking for structured tracking.";
+        c3.path = isMindful
+          ? "Books > Health, Fitness & Dieting > Mental Health > Stress Management"
+          : "Books > Health, Fitness & Dieting > Personal Health > Journal & Diary";
+        c3.why = "Aligns with personal well-being and habit building.";
       } else if (isJournal) {
         tagsDetected.push("Journal / Planner");
         c1.path = isKids
@@ -157,6 +175,10 @@
           ? "Books > Health, Fitness & Dieting > Mental Health > Happiness"
           : "Books > Business & Money > Time Management";
         c2.why = "Aligns with mindfulness, gratitude, or planning goals.";
+        c3.path = isMindful
+          ? "Books > Health, Fitness & Dieting > Mental Health > Stress Management"
+          : "Books > Health, Fitness & Dieting > Personal Health > Journal & Diary";
+        c3.why = "Supports ongoing daily journaling habits.";
       }
 
       if (isAnimal) {
